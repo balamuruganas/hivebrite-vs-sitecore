@@ -14,13 +14,27 @@ namespace Feature.Event.Calendar
         }
 
         /// <summary>
-        /// Folder created under each Calendar Event that holds its occurrences:
-        ///   Calendar Events / {Event} / Calendar Event Occurrence Folder / {Occurrence items}
+        /// Folder that groups Calendar Events below the Calendar – used for the source folder
+        /// and for the letter folders under it:
+        ///   Calendar Events / Stroke Groups / a / {Calendar Event}
+        /// Insert options: Calendar Event Folder, Calendar Event.
+        /// </summary>
+        public static class CalendarEventFolder
+        {
+            // TODO: replace with the ID of /sitecore/templates/Feature/Event/Calendar/.../Calendar Event Folder
+            public static readonly ID TemplateId = new ID("{00000000-0000-0000-0000-000000000000}");
+        }
+
+        /// <summary>
+        /// Folder created under each Calendar Event that holds its occurrences, optionally split
+        /// into year folders (same template):
+        ///   {Event} / Occurrences / 2026 / 2026-12-07-1200
+        /// Insert options: Calendar Event Occurrence Folder, Calendar Event Occurrence.
         /// </summary>
         public static class CalendarEventOccurrenceFolder
         {
             public static readonly ID TemplateId = new ID("{23BACE65-B688-497D-9548-E4AF0B450F97}");
-            public const string DefaultItemName = "Calendar Event Occurrence Folder";
+            public const string DefaultItemName = "Occurrences";
         }
 
         /// <summary>/sitecore/templates/Feature/Event/Calendar/Content Types/Calendar Event</summary>

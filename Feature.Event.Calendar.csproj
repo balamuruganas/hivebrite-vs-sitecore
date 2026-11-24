@@ -47,6 +47,9 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- Sitecore / platform assemblies: compile only, never copied to output (Private=False) -->
+    <Reference Include="Sitecore.Buckets">
+      <HintPath>C:\inetpub\wwwroot\xp0sc.dev.local\bin\Sitecore.Buckets.dll</HintPath>
+    </Reference>
     <Reference Include="Sitecore.Kernel">
       <HintPath>$(SitecoreBin)Sitecore.Kernel.dll</HintPath>
       <Private>False</Private>
@@ -77,9 +80,12 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="App_Config\Include\Feature.Event.Calendar.config" />
+    <Content Include="App_Config\Include\Feature.Event.Calendar.Buckets.config" />
     <None Include="Web.config" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Buckets\OccurrenceStartDateYearPath.cs" />
+    <Compile Include="Buckets\OccurrenceYearBucketFolderPath.cs" />
     <Compile Include="Events\CalendarEventItemHandler.cs" />
     <Compile Include="Services\CalendarEventReader.cs" />
     <Compile Include="Services\CalendarOccurrenceSyncService.cs" />
