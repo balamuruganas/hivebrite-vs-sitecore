@@ -111,9 +111,9 @@ namespace Feature.Event.Calendar.Services
                 // Always ensure: {Event} / Calendar Event Occurrence Folder
                 var parent = occurrenceParent ?? GetEventFolder(eventItem, create: true);
 
-                var externalReference = !string.IsNullOrWhiteSpace(eventItem[EventFields.EventId])
-                    ? eventItem[EventFields.EventId]
-                    : eventItem.ID.ToString();
+                // Copy the event's Datasource Item Reference (e.g. the Stroke Group) to every occurrence.
+                // Event Id is left empty and not used.
+                var datasourceReference = eventItem[EventFields.DatasourceItemReference];
 
                 var existing = GetExistingOccurrences(parent, eventItem.ID);
                 var desiredUids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -125,14 +125,14 @@ namespace Feature.Event.Calendar.Services
 
                     if (existing.TryGetValue(uid, out var item))
                     {
-                        if (Apply(item, occurrence, uid, externalReference)) result.Updated++;
+                        if (Apply(item, occurrence, uid, datasourceReference)) result.Updated++;
                         else result.Unchanged++;
                     }
                     else
                     {
                         item = parent.Add(BuildItemName(occurrence.Start),
                             new TemplateID(CalendarTemplates.CalendarEventOccurrence.TemplateId));
-                        Apply(item, occurrence, uid, externalReference);
+                        Apply(item, occurrence, uid, datasourceReference);
                         result.Created++;
                     }
                 }
@@ -285,7 +285,7 @@ namespace Feature.Event.Calendar.Services
         }
 
         /// <returns>true if any field changed.</returns>
-        private static bool Apply(Item item, EventOccurrence occurrence, string uid, string externalReference)
+        private static bool Apply(Item item, EventOccurrence occurrence, string uid, string datasourceReference)
         {
             var values = new Dictionary<ID, string>
             {
@@ -293,7 +293,7 @@ namespace Feature.Event.Calendar.Services
                 [OccurrenceFields.EndDate] = ToSitecoreDate(occurrence.End),        // start + duration, with time
                 [OccurrenceFields.EventEndDate] = ToSitecoreDate(occurrence.End),
                 [OccurrenceFields.Uid] = uid,
-                [OccurrenceFields.ExternalReferenceId] = externalReference,
+                [OccurrenceFields.DatasourceItemReference] = datasourceReference,
             };
 
             var changed = values.Where(kv => item.Fields[kv.Key] != null && item[kv.Key] != kv.Value).ToList();

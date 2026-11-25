@@ -32,6 +32,12 @@ namespace Feature.Event.Calendar.Models
         /// <summary>Inclusive end of the series (null = open ended).</summary>
         public DateTime? Until { get; set; }
 
+        /// <summary>
+        /// IANA time zone id (e.g. "Europe/Copenhagen") the wall-clock times are in.
+        /// null = floating time (no zone). Used for TZID / VTIMEZONE in the iCalendar output.
+        /// </summary>
+        public string TimeZoneId { get; set; }
+
         public DateTime End => Start + Duration;
     }
 

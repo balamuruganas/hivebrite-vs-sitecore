@@ -67,6 +67,7 @@ namespace Feature.Event.Calendar.Services
                 WeeksOfMonth = GetLookupItems(FindField(item, Fields.WeekOfTheMonth, Fields.WeekOfTheMonthNames))
                     .Select(i => ParseWeekOfMonth(i))
                     .Where(w => w.HasValue).Select(w => w.Value).Distinct().ToList(),
+                TimeZoneId = GetTimeZoneId(item),
             };
 
             var isRecurringTicked = MainUtil.GetBool(item[Fields.IsRecurring], false);
@@ -115,7 +116,24 @@ namespace Feature.Event.Calendar.Services
                 : $"start={s.Start:yyyy-MM-dd HH:mm}, until={(s.Until.HasValue ? s.Until.Value.ToString("yyyy-MM-dd HH:mm") : "-")}, " +
                   $"duration={s.Duration}, recurring={s.IsRecurring}, freq={(s.Frequency?.ToString() ?? "-")}, " +
                   $"interval={s.Interval}, days=[{string.Join(",", s.DaysOfWeek)}], monthDays=[{string.Join(",", s.DaysOfMonth)}], " +
-                  $"weeksOfMonth=[{string.Join(",", s.WeeksOfMonth)}]";
+                  $"weeksOfMonth=[{string.Join(",", s.WeeksOfMonth)}], tz={s.TimeZoneId ?? "-"}";
+
+        /// <summary>
+        /// IANA id from the event's Time Zone field (Single-Line Text).
+        /// null when empty or not recognised (logged).
+        /// </summary>
+        public static string GetTimeZoneId(Item item)
+        {
+            var field = item.Fields[Fields.TimeZone];
+            if (field == null || string.IsNullOrWhiteSpace(field.Value)) return null;
+
+            var tzId = RecurrenceEngine.NormalizeTimeZoneId(field.Value);
+            if (tzId == null)
+                Sitecore.Diagnostics.Log.Warn(
+                    $"[Calendar] {item.Paths.FullPath}: Time Zone '{field.Value}' is not a known IANA/Windows time zone. " +
+                    "The event is treated as floating time.", typeof(CalendarEventReader));
+            return tzId;
+        }
 
         #region Parsing
 

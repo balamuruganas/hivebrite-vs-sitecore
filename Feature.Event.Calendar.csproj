@@ -64,7 +64,7 @@
       <Private>True</Private>
     </Reference>
     <Reference Include="NodaTime">
-      <HintPath>packages\NodaTime.3.1.12\lib\netstandard2.0\NodaTime.dll</HintPath>
+      <HintPath>packages\NodaTime.3.2.0\lib\netstandard2.0\NodaTime.dll</HintPath>
       <Private>True</Private>
     </Reference>
     <Reference Include="Microsoft.CSharp" />

@@ -7,6 +7,8 @@ using Ical.Net.CalendarComponents;
 using Ical.Net.DataTypes;
 using Ical.Net.Serialization;
 using Ical.Net.Serialization.DataTypes;
+using NodaTime;
+using NodaTime.TimeZones;
 
 namespace Feature.Event.Calendar.Services
 {
@@ -16,8 +18,16 @@ namespace Feature.Event.Calendar.Services
     /// </summary>
     public static class RecurrenceEngine
     {
-        /// <summary>Builds an RFC 5545 RRULE from the schedule.</summary>
-        public static RecurrencePattern BuildPattern(EventSchedule schedule)
+        /// <summary>Builds an RFC 5545 RRULE from the schedule (UNTIL in UTC when the event has a time zone).</summary>
+        public static RecurrencePattern BuildPattern(EventSchedule schedule) =>
+            BuildPattern(schedule, withTimeZone: true);
+
+        /// <param name="withTimeZone">
+        /// true  = export form: UNTIL converted to UTC when the schedule has a time zone (RFC 5545 requires
+        ///         UTC UNTIL with a TZID DTSTART).
+        /// false = floating form used to expand occurrences on wall-clock times.
+        /// </param>
+        private static RecurrencePattern BuildPattern(EventSchedule schedule, bool withTimeZone)
         {
             if (schedule?.Frequency == null)
                 throw new ArgumentException("Schedule has no frequency.", nameof(schedule));
@@ -51,7 +61,12 @@ namespace Feature.Event.Calendar.Services
                 pattern.ByMonth = new List<int> { schedule.Start.Month };
 
             if (schedule.Until.HasValue)
-                pattern.Until = InclusiveUntil(schedule.Until.Value);
+            {
+                var until = InclusiveUntil(schedule.Until.Value);
+                pattern.Until = withTimeZone && schedule.TimeZoneId != null
+                    ? ToUtc(until, schedule.TimeZoneId)
+                    : until;
+            }
 
             return pattern;
         }
@@ -62,23 +77,33 @@ namespace Feature.Event.Calendar.Services
                 ? new RecurrencePatternSerializer().SerializeToString(BuildPattern(schedule))
                 : null;
 
+        /// <summary>
+        /// VEVENT for export. With a time zone: DTSTART;TZID=Europe/Copenhagen:20261207T120000 –
+        /// add the matching VTIMEZONE to the calendar (see <see cref="ToIcs"/>).
+        /// </summary>
         public static CalendarEvent BuildCalendarEvent(EventSchedule schedule, string uid = null,
-            string summary = null, string url = null)
+            string summary = null, string url = null) =>
+            BuildCalendarEvent(schedule, uid, summary, url, withTimeZone: true);
+
+        private static CalendarEvent BuildCalendarEvent(EventSchedule schedule, string uid,
+            string summary, string url, bool withTimeZone)
         {
             var start = Floating(schedule.Start);
+            var tzId = withTimeZone ? schedule.TimeZoneId : null;
+
             var calendarEvent = new CalendarEvent
             {
                 Uid = string.IsNullOrEmpty(uid) ? Guid.NewGuid().ToString("N") : uid,
                 Summary = summary,
-                DtStart = new CalDateTime(start),
-                DtEnd = new CalDateTime(start + schedule.Duration),
+                DtStart = tzId != null ? new CalDateTime(start, tzId) : new CalDateTime(start),
+                DtEnd = tzId != null ? new CalDateTime(start + schedule.Duration, tzId) : new CalDateTime(start + schedule.Duration),
             };
 
             if (!string.IsNullOrWhiteSpace(url) && Uri.TryCreate(url, UriKind.Absolute, out var uri))
                 calendarEvent.Url = uri;
 
             if (schedule.IsRecurring && schedule.Frequency != null)
-                calendarEvent.RecurrenceRules.Add(BuildPattern(schedule));
+                calendarEvent.RecurrenceRules.Add(BuildPattern(schedule, withTimeZone));
 
             return calendarEvent;
         }
@@ -100,7 +125,9 @@ namespace Feature.Event.Calendar.Services
                     : Array.Empty<EventOccurrence>();
             }
 
-            var calendarEvent = BuildCalendarEvent(schedule);
+            // Expanded as floating wall-clock times: Start Date is what the editor typed, in the event's
+            // own time zone, so "every Monday 12:00" stays 12:00 local across DST in that zone.
+            var calendarEvent = BuildCalendarEvent(schedule, null, null, null, withTimeZone: false);
 
             // Ical.Net 4.x: GetOccurrences(DateTime, DateTime) -> HashSet<Occurrence> (unordered)
             return calendarEvent
@@ -184,9 +211,43 @@ namespace Feature.Event.Calendar.Services
         public static string ToIcs(EventSchedule schedule, string uid, string summary, string url = null)
         {
             var calendar = new Ical.Net.Calendar();
+
+            // TZ should be added: VTIMEZONE for the TZID used by DTSTART/DTEND. FromDateTimeZone (unlike
+            // new VTimeZone(id)) includes the STANDARD/DAYLIGHT rules, which Outlook needs.
+            if (schedule.TimeZoneId != null)
+                calendar.AddTimeZone(VTimeZone.FromDateTimeZone(schedule.TimeZoneId, Floating(schedule.Start), includeHistoricalData: false));
+
             calendar.Events.Add(BuildCalendarEvent(schedule, uid, summary, url));
             return new CalendarSerializer().SerializeToString(calendar);
         }
+
+        /// <summary>
+        /// Returns the IANA id for an IANA id ("Europe/Copenhagen"), Windows id ("Eastern Standard Time")
+        /// or Windows display name ("(UTC-05:00) Eastern Time (US &amp; Canada)"); null if unknown.
+        /// </summary>
+        public static string NormalizeTimeZoneId(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text)) return null;
+            var value = text.Trim();
+
+            var tzdb = DateTimeZoneProviders.Tzdb;
+            var ianaMatch = tzdb.Ids.FirstOrDefault(id => string.Equals(id, value, StringComparison.OrdinalIgnoreCase));
+            if (ianaMatch != null) return ianaMatch;
+
+            var windowsMapping = TzdbDateTimeZoneSource.Default.WindowsMapping.PrimaryMapping;
+            if (windowsMapping.TryGetValue(value, out var iana)) return iana;
+
+            var bcl = TimeZoneInfo.GetSystemTimeZones().FirstOrDefault(z =>
+                string.Equals(z.DisplayName, value, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(z.StandardName, value, StringComparison.OrdinalIgnoreCase));
+            return bcl != null && windowsMapping.TryGetValue(bcl.Id, out iana) ? iana : null;
+        }
+
+        /// <summary>Wall-clock time in the given IANA zone -> UTC (DST gaps/overlaps resolved leniently).</summary>
+        public static DateTime ToUtc(DateTime wallClock, string tzId) =>
+            LocalDateTime.FromDateTime(Floating(wallClock))
+                .InZoneLeniently(DateTimeZoneProviders.Tzdb[tzId])
+                .ToDateTimeUtc();
 
         // Date-only "Until" (midnight) means "including that whole day".
         private static DateTime InclusiveUntil(DateTime until) =>

@@ -49,8 +49,14 @@ namespace Feature.Event.Calendar
                 public static readonly ID EndDate = new ID("{73E4BDB8-54C4-411F-A183-8AE997C0B5FC}");
 
                 // Event
+                /// <summary>Left empty – not read or written by this module.</summary>
                 public static readonly ID EventId = new ID("{BC442045-C13C-4B85-9F5F-16B2C2CFE788}");
-                public static readonly ID Url = new ID("{56053474-639E-4591-8CAB-CD5F9990A3F6}");
+
+                /// <summary>
+                /// Reference to the source item (e.g. the Stroke Group) the event was created from.
+                /// Replaces the old "Url" field ({56053474-639E-4591-8CAB-CD5F9990A3F6}).
+                /// </summary>
+                public static readonly ID DatasourceItemReference = new ID("{C0DC5174-080B-4F7A-9790-11992E270271}");
                 public static readonly ID Duration = new ID("{CED556C2-8D45-4AE0-925E-25A5011910BE}");
                 public static readonly ID IsActive = new ID("{BFAC7A5F-0A66-4431-89E7-FA8CAC84CEC1}");
 
@@ -68,6 +74,13 @@ namespace Feature.Event.Calendar
                 /// until then the field is looked up by one of <see cref="WeekOfTheMonthNames"/>.
                 /// </summary>
                 public static readonly ID WeekOfTheMonth = null;
+
+                /// <summary>
+                /// Time Zone of the event (Single-Line Text). Accepts an IANA id
+                /// ("Europe/Copenhagen", "America/New_York"), a Windows id ("Eastern Standard Time")
+                /// or a Windows display name ("(UTC-05:00) Eastern Time (US &amp; Canada)").
+                /// </summary>
+                public static readonly ID TimeZone = new ID("{DF993BD7-E149-4DA6-9E0C-3A09F6C858C1}");
                 public static readonly string[] WeekOfTheMonthNames =
                     { "WeekOfTheMonth", "WeeksOfTheMonth", "Week Of The Month", "Weeks Of The Month" };
             }
@@ -95,7 +108,13 @@ namespace Feature.Event.Calendar
 
                 // Event
                 public static readonly ID Uid = new ID("{AB2A83A8-A3CE-4901-8E42-88F288703B43}");
+                /// <summary>Not written by the sync (Event Id is left empty).</summary>
                 public static readonly ID ExternalReferenceId = new ID("{47CD7915-AC4D-4027-A438-9ED3D1F77D30}");
+
+                /// <summary>
+                /// Copied by the sync from the Calendar Event's Datasource Item Reference (same field ID).
+                /// </summary>
+                public static readonly ID DatasourceItemReference = new ID("{C0DC5174-080B-4F7A-9790-11992E270271}");
 
                 /// <summary>
                 /// NOTE: second "End Date" field in the Event section (versioned). It duplicates the shared
