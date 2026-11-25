@@ -27,7 +27,7 @@ if ($isEvent) {
 else {
     # Plain tree walk (no Sitecore query, so Query.MaxItems does not cap the result).
     # Skips occurrence folders - nothing to find in there.
-    $occurrenceFolderId = [Feature.Event.Calendar.CalendarTemplates+CalendarEventOccurrenceFolder]::TemplateId
+    $occurrenceFolderId = [Feature.Event.Calendar.Templates+CalendarEventOccurrenceFolder]::TemplateId
     $events = New-Object System.Collections.Generic.List[Sitecore.Data.Items.Item]
     $stack = New-Object System.Collections.Generic.Stack[Sitecore.Data.Items.Item]
     $stack.Push($eventItem)

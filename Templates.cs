@@ -5,7 +5,7 @@ namespace Feature.Event.Calendar
     /// <summary>
     /// Template and field IDs for the Calendar Event / Calendar Event Occurrence templates.
     /// </summary>
-    public static class CalendarTemplates
+    public static class Templates
     {
         /// <summary>Calendar (parent of the events), e.g. "Shared Content/Calendar/Calendar Events".</summary>
         public static class CalendarItem

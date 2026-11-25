@@ -7,8 +7,8 @@ using Sitecore.Data;
 using Sitecore.Data.Items;
 using Sitecore.Diagnostics;
 using Sitecore.SecurityModel;
-using EventFields = Feature.Event.Calendar.CalendarTemplates.CalendarEvent.Fields;
-using OccurrenceFields = Feature.Event.Calendar.CalendarTemplates.CalendarEventOccurrence.Fields;
+using EventFields = Feature.Event.Calendar.Templates.CalendarEvent.Fields;
+using OccurrenceFields = Feature.Event.Calendar.Templates.CalendarEventOccurrence.Fields;
 
 namespace Feature.Event.Calendar.Services
 {
@@ -131,7 +131,7 @@ namespace Feature.Event.Calendar.Services
                     else
                     {
                         item = parent.Add(BuildItemName(occurrence.Start),
-                            new TemplateID(CalendarTemplates.CalendarEventOccurrence.TemplateId));
+                            new TemplateID(Templates.CalendarEventOccurrence.TemplateId));
                         Apply(item, occurrence, uid, datasourceReference);
                         result.Created++;
                     }
@@ -170,8 +170,8 @@ namespace Feature.Event.Calendar.Services
         /// </summary>
         public Item GetEventFolder(Item eventItem, bool create)
         {
-            var folderTemplateId = CalendarTemplates.CalendarEventOccurrenceFolder.TemplateId;
-            var folderName = CalendarTemplates.CalendarEventOccurrenceFolder.DefaultItemName;
+            var folderTemplateId = Templates.CalendarEventOccurrenceFolder.TemplateId;
+            var folderName = Templates.CalendarEventOccurrenceFolder.DefaultItemName;
             var children = eventItem.GetChildren().Cast<Item>().ToList();
 
             var folder = children.FirstOrDefault(c => c.TemplateID == folderTemplateId)
@@ -181,7 +181,7 @@ namespace Feature.Event.Calendar.Services
             {
                 if (folder.TemplateID != folderTemplateId)
                     Log.Warn($"[Calendar] {folder.Paths.FullPath} has template {folder.TemplateID}, expected {folderTemplateId}. " +
-                             "Using it anyway – check CalendarTemplates.CalendarEventOccurrenceFolder.TemplateId.", this);
+                             "Using it anyway – check Templates.CalendarEventOccurrenceFolder.TemplateId.", this);
                 return folder;
             }
 
@@ -204,7 +204,7 @@ namespace Feature.Event.Calendar.Services
         private static bool IsEventFolder(Item parent, ID eventId) =>
             parent.ID == eventId ||
             (parent.ParentID == eventId &&
-             parent.TemplateID == CalendarTemplates.CalendarEventOccurrenceFolder.TemplateId);
+             parent.TemplateID == Templates.CalendarEventOccurrenceFolder.TemplateId);
 
         public static string BuildUid(ID eventId, DateTime start) =>
             $"{eventId.Guid:N}-{start:yyyyMMdd'T'HHmmss}";
@@ -257,7 +257,7 @@ namespace Feature.Event.Calendar.Services
 
             foreach (Item child in parent.GetChildren())
             {
-                if (child.TemplateID != CalendarTemplates.CalendarEventOccurrence.TemplateId) continue;
+                if (child.TemplateID != Templates.CalendarEventOccurrence.TemplateId) continue;
 
                 var uid = child[OccurrenceFields.Uid];
 

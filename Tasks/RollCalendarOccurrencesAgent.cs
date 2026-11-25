@@ -138,7 +138,7 @@ namespace Feature.Event.Calendar.Tasks
                 var current = stack.Pop();
 
                 // Generated occurrences – nothing to find in there.
-                if (current.TemplateID == CalendarTemplates.CalendarEventOccurrenceFolder.TemplateId) continue;
+                if (current.TemplateID == Templates.CalendarEventOccurrenceFolder.TemplateId) continue;
 
                 if (CalendarEventReader.IsCalendarEvent(current))
                 {

@@ -89,7 +89,7 @@
     <Compile Include="Events\CalendarEventItemHandler.cs" />
     <Compile Include="Services\CalendarEventReader.cs" />
     <Compile Include="Services\CalendarOccurrenceSyncService.cs" />
-    <Compile Include="CalendarTemplates.cs" />
+    <Compile Include="Templates.cs" />
     <Compile Include="Models\EventSchedule.cs" />
     <Compile Include="Services\RecurrenceEngine.cs" />
     <Compile Include="Tasks\RollCalendarOccurrencesAgent.cs" />

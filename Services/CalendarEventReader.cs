@@ -11,7 +11,7 @@ using Sitecore.Data;
 using Sitecore.Data.Fields;
 using Sitecore.Data.Items;
 using Sitecore.Data.Managers;
-using Fields = Feature.Event.Calendar.CalendarTemplates.CalendarEvent.Fields;
+using Fields = Feature.Event.Calendar.Templates.CalendarEvent.Fields;
 
 namespace Feature.Event.Calendar.Services
 {
@@ -30,7 +30,7 @@ namespace Feature.Event.Calendar.Services
     public static class CalendarEventReader
     {
         public static bool IsCalendarEvent(Item item) =>
-            item != null && InheritsFrom(item, CalendarTemplates.CalendarEvent.TemplateId);
+            item != null && InheritsFrom(item, Templates.CalendarEvent.TemplateId);
 
         public static bool IsActive(Item item) =>
             item != null && MainUtil.GetBool(item[Fields.IsActive], false);
