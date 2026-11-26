@@ -63,9 +63,10 @@ namespace Feature.Event.Calendar.Services
             if (schedule.Until.HasValue)
             {
                 var until = InclusiveUntil(schedule.Until.Value);
+                // Ical.Net 5: Until is a CalDateTime. DateTimeKind.Utc => UTC (…Z), Unspecified => floating.
                 pattern.Until = withTimeZone && schedule.TimeZoneId != null
-                    ? ToUtc(until, schedule.TimeZoneId)
-                    : until;
+                    ? new CalDateTime(ToUtc(until, schedule.TimeZoneId))
+                    : new CalDateTime(until);
             }
 
             return pattern;
@@ -129,11 +130,13 @@ namespace Feature.Event.Calendar.Services
             // own time zone, so "every Monday 12:00" stays 12:00 local across DST in that zone.
             var calendarEvent = BuildCalendarEvent(schedule, null, null, null, withTimeZone: false);
 
-            // Ical.Net 4.x: GetOccurrences(DateTime, DateTime) -> HashSet<Occurrence> (unordered)
+            // Ical.Net 5.x: GetOccurrences(startTime) -> lazy, ordered and possibly infinite (no UNTIL),
+            // so stop at windowEnd with TakeWhile. Floating start to match the floating DTSTART.
             return calendarEvent
-                .GetOccurrences(Floating(windowStart), Floating(windowEnd))
+                .GetOccurrences(new CalDateTime(Floating(windowStart)))
                 .Select(o => Floating(o.Period.StartTime.Value))
-                .Where(s => s >= windowStart && s <= windowEnd)
+                .TakeWhile(s => s <= windowEnd)
+                .Where(s => s >= windowStart)
                 .Where(s => s != schedule.Start || StartMatchesRule(schedule))
                 .Distinct()
                 .OrderBy(s => s)
