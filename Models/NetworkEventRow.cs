@@ -27,7 +27,7 @@ namespace Aha.Feature.Event.Models
         public string StartDate { get; set; }
         public string EndDate { get; set; }
         public string Timezone { get; set; }
-        public string RegistrationType { get; set; }
+        public string RegistrationType { get; set; } = "rsvp";
         public string Public { get; set; }
         public string AttendanceMode { get; set; }
         public string Venue { get; set; }
@@ -40,7 +40,7 @@ namespace Aha.Feature.Event.Models
         public string Organizer { get; set; }
         public string ContactEmail { get; set; }
         public string ContactPhoneNumber { get; set; }
-        public string TotalTickets { get; set; }
+        public string TotalTickets { get; set; } = "0";
         public string WebinarUrl { get; set; }
         public string ExternalRegistrationUrl { get; set; }
         public IList<string> NetworkCategoryIds { get; set; } = new List<string>();

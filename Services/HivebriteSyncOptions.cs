@@ -35,7 +35,7 @@ namespace Aha.Feature.Event.Services
         public string Language { get; set; } = "en";
 
         /// <summary>network_event[registration_type]; empty = not sent (Hivebrite default).</summary>
-        public string RegistrationType { get; set; } = string.Empty;
+        public string RegistrationType { get; set; } = "rsvp";
 
         /// <summary>network_event[public]: "true" / "false"; empty = not sent.</summary>
         public string Public { get; set; } = "true";

@@ -23,7 +23,7 @@ namespace Aha.Feature.Event.Services
     /// Talks to Hivebrite's /api/admin/v2/network_events endpoint – create (POST multipart/form-data),
     /// update (PUT {id}) and delete (DELETE {id}).
     ///
-    ///  - Endpoint: NetworkEventUrl from the Hivebrite settings item, or BaseUrl + /api/admin/v2/network_events.
+    ///  - Endpoint: BaseUrl + NetworkEventUrl from the Hivebrite settings item (default path /api/admin/v2/network_events).
     ///  - Auth: bearer token from <see cref="IHivebriteTokenClient"/> (generated before the first call,
     ///    cached, renewed when expired). A 401 renews the token once and repeats the call.
     ///  - Retries: 408 / 429 / 5xx / network errors / timeouts, MaxRetries times, honouring Retry-After,
@@ -32,7 +32,7 @@ namespace Aha.Feature.Event.Services
     /// </summary>
     public class HivebriteClient : IHivebriteClient
     {
-        public const string DefaultNetworkEventsPath = "/api/admin/v2/network_events";
+        public const string DefaultNetworkEventsPath = HivebriteSettings.DefaultNetworkEventsPath;
 
         private static readonly HttpClient Http = CreateHttpClient();
         private static readonly Random Random = new Random();
@@ -79,7 +79,6 @@ namespace Aha.Feature.Event.Services
             add("network_event[location][address]", row.Address);
             add("network_event[location][city]", row.City);
             add("network_event[location][state]", row.State);
-            add("network_event[location][zip_code]", row.ZipCode);
             add("network_event[location][lat]", row.Lat);
             add("network_event[location][lng]", row.Lng);
 
@@ -87,10 +86,13 @@ namespace Aha.Feature.Event.Services
             add("network_event[contact_email]", row.ContactEmail);
             add("network_event[contact_phone_number]", row.ContactPhoneNumber);
             add("network_event[total_tickets]", row.TotalTickets);
-            add("network_event[webinar_url]", row.WebinarUrl);
+
+            if (!string.IsNullOrWhiteSpace(row.WebinarUrl))
+                add("network_event[webinar_url]", row.WebinarUrl);
 
             if (row.RegistrationType == "external_registration")
                 add("network_event[external_registration_url]", row.ExternalRegistrationUrl);
+
 
             foreach (var id in row.NetworkCategoryIds ?? new List<string>())
                 add("network_event[network_category_ids][]", id);
@@ -259,14 +261,11 @@ namespace Aha.Feature.Event.Services
 
         public string GetEventsUrl()
         {
-            var settings = _settingsProvider.GetSettings();
-            if (!string.IsNullOrWhiteSpace(settings.NetworkEventUrl))
-                return settings.NetworkEventUrl.Trim().TrimEnd('/');
-            if (!string.IsNullOrWhiteSpace(settings.BaseUrl))
-                return settings.BaseUrl.Trim().TrimEnd('/') + DefaultNetworkEventsPath;
+            var url = _settingsProvider.GetSettings().ResolveNetworkEventsUrl();
+            if (!string.IsNullOrWhiteSpace(url)) return url;
 
             throw new InvalidOperationException(
-                $"[Hivebrite] Neither NetworkEventUrl nor BaseUrl is set on '{Templates.HivebriteSettings.ItemPath}'.");
+                $"[Hivebrite] BaseUrl is not set on '{Templates.HivebriteSettings.ItemPath}'.");
         }
 
         private string BuildEventUrl(string eventId)
