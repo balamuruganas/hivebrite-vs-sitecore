@@ -137,6 +137,30 @@ namespace Aha.Feature.Event
                 public static readonly ID RegistrationLink = new ID("{8D1B912D-2EB4-4E0E-BFF9-6123D43D9C6C}");
             }
         }
+        /// <summary>
+        /// /sitecore/templates/Feature/Event/Hivebrite/Hivebrite Settings
+        /// Item: /sitecore/content/Global Settings/Hivebrite Client Settings
+        /// </summary>
+        public static class HivebriteSettings
+        {
+            public static readonly ID TemplateId = new ID("{D689D682-A5AF-450A-9B5F-6386109F1A93}");
+            public const string ItemPath = "/sitecore/content/Global Settings/Hivebrite Client Settings";
+
+            public static class Fields
+            {
+                public static readonly ID BaseUrl = new ID("{A139E36A-5C1F-444F-9D63-5FFC19123EE2}");
+                public static readonly ID TokenUrl = new ID("{F3D1F359-9966-4B52-A791-2C9F822FF36F}");
+                public static readonly ID NetworkEventUrl = new ID("{0D8E13FF-F494-4A05-91AA-4CD0FB1F952C}");
+                public static readonly ID ClientId = new ID("{02EAFFE2-8A55-4B54-A134-3D8AF38102D0}");
+                public static readonly ID ClientSecret = new ID("{64E118F1-1D9A-4529-9FD1-8B71747A9F36}");
+                public static readonly ID Scope = new ID("{9AAD3CEE-8864-425E-B8DB-25254163D6C3}");
+                public static readonly ID AdminEmail = new ID("{7739C4A1-B9F5-4216-823B-9875555F4123}");
+                public static readonly ID Password = new ID("{31DB5A36-FD5A-461E-B75C-F5334EAF0947}");
+                public static readonly ID MaxRetries = new ID("{9E85A0D6-FB89-4C6D-A2C7-6DB494FF1597}");
+                public static readonly ID DelayMilliseconds = new ID("{76643593-1167-4F72-B464-2E20E91E9B42}");
+            }
+        }
+
         /// <summary>Calendar (parent of the events), e.g. "Shared Content/Calendar/Calendar Events".</summary>
         public static class CalendarItem
         {
