@@ -6,12 +6,12 @@ using Sitecore.Data;
 using Sitecore.Diagnostics;
 using Sitecore.Rules.Actions;
 
-namespace Feature.Event.Calendar.Buckets
+namespace Aha.Feature.Event.Buckets
 {
     /// <summary>
     /// Bucket folder = year of the occurrence's own "Start Date" field.
     ///   /Occurrences/2027/2027-01-19 0530
-    /// Action item Type: Feature.Event.Calendar.Buckets.OccurrenceStartDateYearPathAction, Feature.Event.Calendar
+    /// Action item Type: Aha.Feature.Event.Buckets.OccurrenceStartDateYearPathAction, Aha.Feature.Event
     /// </summary>
     public class OccurrenceStartDateYearPath<T> : RuleAction<T> where T : BucketingRuleContext
     {

@@ -1,14 +1,14 @@
 using System;
-using Feature.Event.Calendar.Services;
+using Aha.Feature.Event.Services;
 using Sitecore.Data.Items;
 using Sitecore.Diagnostics;
 
-namespace Feature.Event.Calendar.Events
+namespace Aha.Feature.Event.Events
 {
     /// <summary>
     /// Regenerates occurrences when a Calendar Event is saved. Deleting an event needs no handler:
     /// its "Calendar Event Occurrence Folder" is a child item and is deleted with it.
-    /// Wired up in App_Config/Include/Feature/Feature.Event.Calendar.config.
+    /// Wired up in App_Config/Include/Feature/Aha.Feature.Event.config.
     /// </summary>
     public class CalendarEventItemHandler
     {

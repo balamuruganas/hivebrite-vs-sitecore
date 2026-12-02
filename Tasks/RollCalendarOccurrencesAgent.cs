@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Feature.Event.Calendar.Services;
+using Aha.Feature.Event.Services;
 using Sitecore.Configuration;
 using Sitecore.Data;
 using Sitecore.Data.Items;
@@ -9,14 +9,14 @@ using Sitecore.Diagnostics;
 using Sitecore.SecurityModel;
 using Sitecore.Tasks;
 
-namespace Feature.Event.Calendar.Tasks
+namespace Aha.Feature.Event.Tasks
 {
     /// <summary>
     /// Rolls the occurrence window forward, so open-ended recurring events always have
     /// occurrences up to HorizonDays ahead. Usable in two ways:
     ///
     /// 1) Config agent  (App_Config, <scheduling><agent ... method="Run">)
-    ///      <agent type="Feature.Event.Calendar.Tasks.RollCalendarOccurrencesAgent, Feature.Event.Calendar"
+    ///      <agent type="Aha.Feature.Event.Tasks.RollCalendarOccurrencesAgent, Aha.Feature.Event"
     ///             method="Run" interval="1.00:00:00">
     ///        <param desc="database">master</param>
     ///        <param desc="rootPath">/sitecore/content/Shared Content/Calendar/Calendar Events</param>
@@ -24,7 +24,7 @@ namespace Feature.Event.Calendar.Tasks
     ///      </agent>
     ///
     /// 2) Scheduled task (items under /sitecore/system/Tasks)
-    ///      Command : Type   = Feature.Event.Calendar.Tasks.RollCalendarOccurrencesAgent, Feature.Event.Calendar
+    ///      Command : Type   = Aha.Feature.Event.Tasks.RollCalendarOccurrencesAgent, Aha.Feature.Event
     ///                Method = Execute
     ///      Schedule: Items  = the "Calendar Events" folder(s)   (empty = DefaultRootPath)
     ///                Schedule = 20261123|99991231|127|1.00:00:00

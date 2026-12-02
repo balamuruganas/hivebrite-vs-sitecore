@@ -4,16 +4,16 @@ using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Xml;
-using Feature.Event.Calendar.Models;
+using Aha.Feature.Event.Models;
 using Ical.Net;
 using Sitecore;
 using Sitecore.Data;
 using Sitecore.Data.Fields;
 using Sitecore.Data.Items;
 using Sitecore.Data.Managers;
-using Fields = Feature.Event.Calendar.Templates.CalendarEvent.Fields;
+using Fields = Aha.Feature.Event.Templates.CalendarEvent.Fields;
 
-namespace Feature.Event.Calendar.Services
+namespace Aha.Feature.Event.Services
 {
     /// <summary>
     /// Reads a Calendar Event item into an <see cref="EventSchedule"/>.

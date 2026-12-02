@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Sitecore.DependencyInjection;
 
-namespace Feature.Event.Calendar
+namespace Aha.Feature.Event
 {
     public class RegisterDependencies : IServicesConfigurator
     {

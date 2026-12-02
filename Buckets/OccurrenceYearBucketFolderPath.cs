@@ -5,7 +5,7 @@ using Sitecore.Buckets.Util;
 using Sitecore.Data;
 using Sitecore.Diagnostics;
 
-namespace Feature.Event.Calendar.Buckets
+namespace Aha.Feature.Event.Buckets
 {
     /// <summary>
     /// Global bucket folder path resolver (setting BucketConfiguration.DynamicBucketFolderPath).

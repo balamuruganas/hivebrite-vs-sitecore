@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Feature.Event.Calendar.Models;
+using Aha.Feature.Event.Models;
 using Ical.Net;
 using Ical.Net.CalendarComponents;
 using Ical.Net.DataTypes;
@@ -10,7 +10,7 @@ using Ical.Net.Serialization.DataTypes;
 using NodaTime;
 using NodaTime.TimeZones;
 
-namespace Feature.Event.Calendar.Services
+namespace Aha.Feature.Event.Services
 {
     /// <summary>
     /// Pure Ical.Net logic (no Sitecore dependency) – unit-testable.
@@ -63,10 +63,10 @@ namespace Feature.Event.Calendar.Services
             if (schedule.Until.HasValue)
             {
                 var until = InclusiveUntil(schedule.Until.Value);
-                // Ical.Net 5: Until is a CalDateTime. DateTimeKind.Utc => UTC (…Z), Unspecified => floating.
+                // Ical.Net 4.x: Until is a DateTime. DateTimeKind.Utc => UTC (…Z), Unspecified => floating.
                 pattern.Until = withTimeZone && schedule.TimeZoneId != null
-                    ? new CalDateTime(ToUtc(until, schedule.TimeZoneId))
-                    : new CalDateTime(until);
+                    ? ToUtc(until, schedule.TimeZoneId)
+                    : until;
             }
 
             return pattern;
@@ -130,13 +130,13 @@ namespace Feature.Event.Calendar.Services
             // own time zone, so "every Monday 12:00" stays 12:00 local across DST in that zone.
             var calendarEvent = BuildCalendarEvent(schedule, null, null, null, withTimeZone: false);
 
-            // Ical.Net 5.x: GetOccurrences(startTime) -> lazy, ordered and possibly infinite (no UNTIL),
-            // so stop at windowEnd with TakeWhile. Floating start to match the floating DTSTART.
+            // Ical.Net 4.x: GetOccurrences(DateTime start, DateTime end) -> HashSet<Occurrence> (unordered).
+            // Do NOT use GetOccurrences(CalDateTime) here: in 4.x that returns only that single day.
+            // Floating window to match the floating DTSTART.
             return calendarEvent
-                .GetOccurrences(new CalDateTime(Floating(windowStart)))
+                .GetOccurrences(Floating(windowStart), Floating(windowEnd))
                 .Select(o => Floating(o.Period.StartTime.Value))
-                .TakeWhile(s => s <= windowEnd)
-                .Where(s => s >= windowStart)
+                .Where(s => s >= windowStart && s <= windowEnd)
                 .Where(s => s != schedule.Start || StartMatchesRule(schedule))
                 .Distinct()
                 .OrderBy(s => s)

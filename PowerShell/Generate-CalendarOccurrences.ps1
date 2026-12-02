@@ -19,7 +19,7 @@ if ($eventItem.Database.Name -ne "master") {
     return
 }
 
-$isEvent = [Feature.Event.Calendar.Services.CalendarEventReader]::IsCalendarEvent($eventItem)
+$isEvent = [Aha.Feature.Event.Services.CalendarEventReader]::IsCalendarEvent($eventItem)
 
 if ($isEvent) {
     $events = @($eventItem)
@@ -27,14 +27,14 @@ if ($isEvent) {
 else {
     # Plain tree walk (no Sitecore query, so Query.MaxItems does not cap the result).
     # Skips occurrence folders - nothing to find in there.
-    $occurrenceFolderId = [Feature.Event.Calendar.Templates+CalendarEventOccurrenceFolder]::TemplateId
+    $occurrenceFolderId = [Aha.Feature.Event.Templates+CalendarEventOccurrenceFolder]::TemplateId
     $events = New-Object System.Collections.Generic.List[Sitecore.Data.Items.Item]
     $stack = New-Object System.Collections.Generic.Stack[Sitecore.Data.Items.Item]
     $stack.Push($eventItem)
     while ($stack.Count -gt 0) {
         $current = $stack.Pop()
         if ($current.TemplateID -eq $occurrenceFolderId) { continue }
-        if ([Feature.Event.Calendar.Services.CalendarEventReader]::IsCalendarEvent($current)) {
+        if ([Aha.Feature.Event.Services.CalendarEventReader]::IsCalendarEvent($current)) {
             if ($current.Versions.Count -gt 0) { $events.Add($current) }
             continue
         }
@@ -51,7 +51,7 @@ else {
     if ($answer -ne "yes") { Close-Window; return }
 }
 
-$service = New-Object Feature.Event.Calendar.Services.CalendarOccurrenceSyncService
+$service = New-Object Aha.Feature.Event.Services.CalendarOccurrenceSyncService
 # Optional overrides:
 # $service.HorizonDays     = 365
 # $service.RecycleRemoved  = $true

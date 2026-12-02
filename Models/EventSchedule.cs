@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using Ical.Net;
 
-namespace Feature.Event.Calendar.Models
+namespace Aha.Feature.Event.Models
 {
     /// <summary>
     /// Sitecore-independent description of an event's schedule. Times are server-local wall-clock
