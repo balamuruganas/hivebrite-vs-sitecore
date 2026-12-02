@@ -51,12 +51,9 @@ namespace Aha.Feature.Event.Models
 
         public bool IsVirtual { get; set; }
 
-        /// <summary>Optional cover picture (media library); never serialized into API responses.</summary>
+        /// <summary>Optional cover picture (media library).</summary>
         [JsonIgnore]
         public CoverPicture Cover { get; set; }
-
-        /// <summary>Shown in dry-run output instead of the image bytes.</summary>
-        public string CoverPictureFile => Cover?.FileName;
 
         /// <summary>End of the occurrence in UTC (used to skip past occurrences; not sent).</summary>
         public System.DateTime? OccurrenceEndUtc { get; set; }

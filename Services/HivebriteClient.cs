@@ -259,7 +259,7 @@ namespace Aha.Feature.Event.Services
 
         // ------------------------------------------------------------------ helpers
 
-        public string GetEventsUrl()
+        private string GetEventsUrl()
         {
             var url = _settingsProvider.GetSettings().ResolveNetworkEventsUrl();
             if (!string.IsNullOrWhiteSpace(url)) return url;

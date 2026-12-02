@@ -15,7 +15,6 @@ namespace Aha.Feature.Event
             serviceCollection.AddSingleton<IHivebriteStrokeGroupSyncService, HivebriteStrokeGroupSyncService>();
 
             // Web API controllers are resolved from the container.
-            serviceCollection.AddTransient<Controllers.HivebriteSyncController>();
             serviceCollection.AddTransient<Controllers.HivebriteWebhookController>();
         }
     }

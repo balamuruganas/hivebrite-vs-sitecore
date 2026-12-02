@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 
 namespace Aha.Feature.Event.Models
@@ -20,8 +19,6 @@ namespace Aha.Feature.Event.Models
     {
         public string EventName { get; set; }
         public PublisherOptionsPayload PublisherOptions { get; set; }
-        public string WebhookItemId { get; set; }
-        public string WebhookItemName { get; set; }
     }
 
     public class PublisherOptionsPayload
@@ -29,8 +26,6 @@ namespace Aha.Feature.Event.Models
         public string RootItemId { get; set; }
         public bool Deep { get; set; }
         public string Mode { get; set; }
-        public bool PublishRelatedItems { get; set; }
-        public string SourceDatabaseName { get; set; }
         public string TargetDatabaseName { get; set; }
         public string LanguageName { get; set; }
 
@@ -50,7 +45,6 @@ namespace Aha.Feature.Event.Models
         public string Language { get; set; }
         public string Mode { get; set; }
         public string UserName { get; set; }
-        public DateTime ReceivedUtc { get; set; } = DateTime.UtcNow;
 
         /// <summary>Set when a single Stroke Group is re-queued (it was busy).</summary>
         public int Attempt { get; set; }

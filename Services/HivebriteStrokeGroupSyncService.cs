@@ -20,14 +20,8 @@ namespace Aha.Feature.Event.Services
 {
     public interface IHivebriteStrokeGroupSyncService
     {
-        /// <summary>All Stroke Group items under /sitecore/content/Shared Content/Stroke Groups.</summary>
-        IList<Item> GetStrokeGroups();
-
         /// <param name="contentDatabase">Database to read the Stroke Group from (publish target); null = ContentDatabase setting.</param>
-        Task<StrokeGroupSyncResult> SyncStrokeGroupAsync(ID strokeGroupId, bool dryRun, string contentDatabase = null, CancellationToken ct = default(CancellationToken));
-
-        /// <summary>Syncs every Stroke Group (only those with Sync ticked send anything) into <paramref name="summary"/>.</summary>
-        Task SyncAllAsync(HivebriteSyncSummary summary, bool dryRun, CancellationToken ct = default(CancellationToken));
+        Task<StrokeGroupSyncResult> SyncStrokeGroupAsync(ID strokeGroupId, string contentDatabase = null, CancellationToken ct = default(CancellationToken));
     }
 
     /// <summary>
@@ -46,8 +40,7 @@ namespace Aha.Feature.Event.Services
     ///     (pipe separated). Ids that no longer belong to any occurrence (the occurrence was removed
     ///     in Sitecore) are DELETEd in Hivebrite when DeleteRemovedEvents is on.
     ///
-    /// Sitecore reads/writes happen synchronously inside SecurityDisabler blocks and never span an
-    /// await, so the service works from Web API requests (thread-pool continuations) and Sitecore jobs.
+    /// Sitecore reads/writes happen synchronously inside SecurityDisabler blocks and never span an await.
     /// The id write-backs are silent edits: they don't fire item:saved, so occurrences are not regenerated.
     /// </summary>
     public class HivebriteStrokeGroupSyncService : IHivebriteStrokeGroupSyncService
@@ -64,64 +57,9 @@ namespace Aha.Feature.Event.Services
             _tokenClient = tokenClient ?? throw new ArgumentNullException(nameof(tokenClient));
         }
 
-        // ------------------------------------------------------------------ list
-
-        public IList<Item> GetStrokeGroups()
+        public async Task<StrokeGroupSyncResult> SyncStrokeGroupAsync(ID strokeGroupId, string contentDatabase = null, CancellationToken ct = default(CancellationToken))
         {
-            var options = HivebriteSyncOptions.FromSettings();
-            using (new SecurityDisabler())
-            {
-                var root = GetDatabase(options.ContentDatabase).GetItem(Templates.StrokeGroup.RootPath, GetLanguage(options));
-                if (root == null)
-                    throw new InvalidOperationException($"[Hivebrite] Stroke Groups folder '{Templates.StrokeGroup.RootPath}' not found.");
-
-                return root.Axes.GetDescendants().Where(StrokeGroupEventMapper.IsStrokeGroup).ToList();
-            }
-        }
-
-        // ------------------------------------------------------------------ all
-
-        public async Task SyncAllAsync(HivebriteSyncSummary summary, bool dryRun, CancellationToken ct = default(CancellationToken))
-        {
-            if (summary == null) throw new ArgumentNullException(nameof(summary));
-
-            var ids = GetStrokeGroups().Select(i => i.ID).ToList();
-            summary.Total = ids.Count;
-            summary.DryRun = dryRun;
-            Log.Info($"[Hivebrite] Sync all: {ids.Count} Stroke Group(s){(dryRun ? " (dry run)" : string.Empty)}.", this);
-
-            foreach (var id in ids)
-            {
-                ct.ThrowIfCancellationRequested();
-                StrokeGroupSyncResult result;
-                try
-                {
-                    result = await SyncStrokeGroupAsync(id, dryRun, null, ct).ConfigureAwait(false);
-                }
-                catch (OperationCanceledException) when (ct.IsCancellationRequested)
-                {
-                    throw;
-                }
-                catch (Exception ex)
-                {
-                    Log.Error($"[Hivebrite] Sync failed for Stroke Group {id}", ex, this);
-                    result = new StrokeGroupSyncResult { StrokeGroupId = id.ToString(), Status = StrokeGroupSyncStatus.Failed, Message = ex.Message, DryRun = dryRun };
-                }
-
-                lock (summary.Results) summary.Results.Add(result);
-            }
-
-            summary.FinishedUtc = DateTime.UtcNow;
-            Log.Info($"[Hivebrite] Sync all finished: synced={summary.Synced}, partial={summary.PartiallySynced}, skipped={summary.Skipped}, " +
-                     $"failed={summary.Failed}, events created={summary.EventsCreated}, updated={summary.EventsUpdated}, " +
-                     $"deleted={summary.EventsDeleted}, failed={summary.EventsFailed}.", this);
-        }
-
-        // ------------------------------------------------------------------ one
-
-        public async Task<StrokeGroupSyncResult> SyncStrokeGroupAsync(ID strokeGroupId, bool dryRun, string contentDatabase = null, CancellationToken ct = default(CancellationToken))
-        {
-            var result = new StrokeGroupSyncResult { StrokeGroupId = strokeGroupId.ToString(), DryRun = dryRun };
+            var result = new StrokeGroupSyncResult { StrokeGroupId = strokeGroupId.ToString() };
 
             if (!InProgress.TryAdd(strokeGroupId.Guid, true))
             {
@@ -139,7 +77,7 @@ namespace Aha.Feature.Event.Services
 
                 // Generate (or reuse a still-valid) Hivebrite token before sending any network event.
                 var needsHivebrite = plan.Rows.Count > 0 || (options.DeleteRemovedEvents && plan.TrackedIds.Count > 0);
-                if (!dryRun && needsHivebrite)
+                if (needsHivebrite)
                 {
                     try
                     {
@@ -155,7 +93,7 @@ namespace Aha.Feature.Event.Services
                 foreach (var row in plan.Rows)
                 {
                     ct.ThrowIfCancellationRequested();
-                    result.Items.Add(await SyncOccurrenceAsync(row, options, dryRun, ct).ConfigureAwait(false));
+                    result.Items.Add(await SyncOccurrenceAsync(row, options, ct).ConfigureAwait(false));
                 }
 
                 // Ids of events that exist for this Calendar Event after this run.
@@ -168,7 +106,7 @@ namespace Aha.Feature.Event.Services
                 {
                     foreach (var orphan in plan.TrackedIds.Where(id => !currentIds.Contains(id)))
                     {
-                        var deleted = await DeleteAsync(orphan, dryRun, ct).ConfigureAwait(false);
+                        var deleted = await DeleteAsync(orphan, ct).ConfigureAwait(false);
                         result.Items.Add(deleted);
                         if (!deleted.Success) keep.Add(orphan); // retry next time
                     }
@@ -178,8 +116,7 @@ namespace Aha.Feature.Event.Services
                     keep.UnionWith(plan.TrackedIds);
                 }
 
-                if (!dryRun)
-                    WriteCalendarEventIds(plan.CalendarEvent, options, string.Join("|", keep.OrderBy(i => i, StringComparer.Ordinal)));
+                WriteCalendarEventIds(plan.CalendarEvent, options, string.Join("|", keep.OrderBy(i => i, StringComparer.Ordinal)));
 
                 var failed = result.Items.Count(i => !i.Success);
                 var ok = result.Items.Count - failed;
@@ -192,7 +129,7 @@ namespace Aha.Feature.Event.Services
                     : $"{result.Created} created, {result.Updated} updated, {result.Deleted} deleted, {failed} failed.";
                 if (plan.Warnings.Count > 0) message += " Warnings: " + string.Join(" ", plan.Warnings);
 
-                Log.Info($"[Hivebrite] {result.StrokeGroupPath}: {message}{(dryRun ? " (dry run)" : string.Empty)}", this);
+                Log.Info($"[Hivebrite] {result.StrokeGroupPath}: {message}", this);
                 return Finish(result, status, message);
             }
             finally
@@ -287,7 +224,7 @@ namespace Aha.Feature.Event.Services
 
         // ------------------------------------------------------------------ Hivebrite calls
 
-        private async Task<OccurrenceSyncItem> SyncOccurrenceAsync(NetworkEventRow row, HivebriteSyncOptions options, bool dryRun, CancellationToken ct)
+        private async Task<OccurrenceSyncItem> SyncOccurrenceAsync(NetworkEventRow row, HivebriteSyncOptions options, CancellationToken ct)
         {
             var isCreate = string.IsNullOrEmpty(row.HivebriteEventId);
             var item = new OccurrenceSyncItem
@@ -298,20 +235,12 @@ namespace Aha.Feature.Event.Services
                 EndDate = row.EndDate,
                 HivebriteEventId = row.HivebriteEventId,
                 Action = isCreate ? HivebriteSyncAction.Create : HivebriteSyncAction.Update,
-                Payload = row,
             };
 
             // published_at only on create, so editors' publish state in Hivebrite is kept on update.
             row.PublishedAt = isCreate && options.PublishOnCreate
                 ? DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture)
                 : null;
-
-            if (dryRun)
-            {
-                item.Success = true;
-                item.Message = "Dry run – not sent.";
-                return item;
-            }
 
             UploadResult upload;
             if (isCreate)
@@ -356,16 +285,9 @@ namespace Aha.Feature.Event.Services
             return item;
         }
 
-        private async Task<OccurrenceSyncItem> DeleteAsync(string hivebriteId, bool dryRun, CancellationToken ct)
+        private async Task<OccurrenceSyncItem> DeleteAsync(string hivebriteId, CancellationToken ct)
         {
             var item = new OccurrenceSyncItem { HivebriteEventId = hivebriteId, Action = HivebriteSyncAction.Delete };
-            if (dryRun)
-            {
-                item.Success = true;
-                item.Message = "Dry run – its occurrence no longer exists; would be deleted.";
-                return item;
-            }
-
             var result = await _client.DeleteEventAsync(hivebriteId, ct).ConfigureAwait(false);
             item.Success = result.Success || result.StatusCode == 404;
             item.StatusCode = result.StatusCode;

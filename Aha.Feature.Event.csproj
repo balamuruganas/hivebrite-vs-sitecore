@@ -134,8 +134,6 @@
     <Compile Include="Services\HivebriteSyncOptions.cs" />
     <Compile Include="Services\StrokeGroupEventMapper.cs" />
     <Compile Include="Services\HivebriteStrokeGroupSyncService.cs" />
-    <Compile Include="Services\HivebriteSyncJob.cs" />
-    <Compile Include="Controllers\HivebriteSyncController.cs" />
     <Compile Include="Controllers\HivebriteWebhookController.cs" />
     <Compile Include="Models\SitecoreWebhookPayload.cs" />
     <Compile Include="Services\HivebritePublishQueue.cs" />

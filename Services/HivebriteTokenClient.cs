@@ -19,9 +19,6 @@ namespace Aha.Feature.Event.Services
         /// </summary>
         Task<string> GetAccessTokenAsync(bool forceRefresh = false, CancellationToken ct = default(CancellationToken));
 
-        /// <summary>Synchronous wrapper for pipelines, agents and SPE scripts.</summary>
-        string GetAccessToken(bool forceRefresh = false);
-
         /// <summary>Drops the cached token, e.g. after an API call returned 401.</summary>
         void Invalidate();
     }
@@ -60,10 +57,6 @@ namespace Aha.Feature.Event.Services
         {
             _settingsProvider = settingsProvider ?? throw new ArgumentNullException(nameof(settingsProvider));
         }
-
-        public string GetAccessToken(bool forceRefresh = false) =>
-            // Task.Run avoids deadlocking on the ASP.NET synchronization context.
-            Task.Run(() => GetAccessTokenAsync(forceRefresh)).GetAwaiter().GetResult();
 
         public void Invalidate() => _cached = null;
 

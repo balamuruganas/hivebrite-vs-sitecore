@@ -37,14 +37,11 @@ namespace Aha.Feature.Event.Services
     public static class HivebritePublishQueue
     {
         public const string JobName = "Hivebrite: publish sync";
-        private const int MaxRecentResults = 200;
         private const int MaxAttempts = 5;
 
         private static readonly ConcurrentQueue<PublishNotification> Queue = new ConcurrentQueue<PublishNotification>();
-        private static readonly LinkedList<StrokeGroupSyncResult> Recent = new LinkedList<StrokeGroupSyncResult>();
         private static readonly object WorkerLock = new object();
         private static bool _workerRunning;
-        private static DateTime? _lastRunUtc;
 
         public static int Pending => Queue.Count;
 
@@ -53,20 +50,6 @@ namespace Aha.Feature.Event.Services
             if (notification == null) return;
             Queue.Enqueue(notification);
             EnsureWorker();
-        }
-
-        public static object GetStatus()
-        {
-            lock (Recent)
-            {
-                return new
-                {
-                    pending = Queue.Count,
-                    running = _workerRunning,
-                    lastRunUtc = _lastRunUtc,
-                    recent = Recent.ToList(),
-                };
-            }
         }
 
         private static void EnsureWorker()
@@ -157,21 +140,13 @@ namespace Aha.Feature.Event.Services
                 StrokeGroupSyncResult result;
                 try
                 {
-                    result = Task.Run(() => service.SyncStrokeGroupAsync(pair.Key, false, pair.Value.Item1)).GetAwaiter().GetResult();
+                    result = Task.Run(() => service.SyncStrokeGroupAsync(pair.Key, pair.Value.Item1)).GetAwaiter().GetResult();
                 }
                 catch (Exception ex)
                 {
                     Log.Error($"[Hivebrite] Sync failed for Stroke Group {pair.Key}", ex, typeof(HivebritePublishQueue));
-                    result = new StrokeGroupSyncResult
-                    {
-                        StrokeGroupId = pair.Key.ToString(),
-                        Status = StrokeGroupSyncStatus.Failed,
-                        Message = ex.Message,
-                        FinishedUtc = DateTime.UtcNow,
-                    };
+                    continue;
                 }
-
-                result.Trigger = notification.ToString();
 
                 if (result.AlreadyRunning && notification.Attempt < MaxAttempts)
                 {
@@ -185,21 +160,7 @@ namespace Aha.Feature.Event.Services
                         UserName = notification.UserName,
                         Attempt = notification.Attempt + 1,
                     });
-                    continue;
                 }
-
-                AddRecent(result);
-            }
-
-            _lastRunUtc = DateTime.UtcNow;
-        }
-
-        private static void AddRecent(StrokeGroupSyncResult result)
-        {
-            lock (Recent)
-            {
-                Recent.AddFirst(result);
-                while (Recent.Count > MaxRecentResults) Recent.RemoveLast();
             }
         }
 
