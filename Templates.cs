@@ -161,6 +161,95 @@ namespace Aha.Feature.Event
             }
         }
 
+        /// <summary>
+        /// /sitecore/templates/Project/StrokeAssociation/Page Types/Stroke Group
+        /// Items live under /sitecore/content/Shared Content/Stroke Groups/{letter}/...
+        /// </summary>
+        public static class StrokeGroup
+        {
+            public static readonly ID TemplateId = new ID("{3808BF4C-727B-4F92-8CFF-CA7BBD5973E8}");
+            public const string RootPath = "/sitecore/content/Shared Content/Stroke Groups";
+
+            public static class Fields
+            {
+                // Calendar Event
+                public static readonly ID CalendarEvent = new ID("{00C42E32-9E78-44A1-B243-FF6D68D44DC0}");
+
+                // Hivebrite section – field IDs not supplied yet; looked up by name until filled in.
+                public static readonly ID Sync = new ID("{3EF259A6-CFBE-487C-9FC9-204F312E0EB4}");
+                public static readonly ID Categories = new ID("{B47E5A1B-FD55-4643-B5DC-A9F43E59DE75}");
+                public static readonly ID Groups = new ID("{79B0E11D-B940-4D5B-A0C2-7230F9C37CE4}");
+                public const string SyncName = "Sync";
+                public const string CategoriesName = "Categories";
+                public const string GroupsName = "Groups";
+
+                // Data
+                public static readonly ID Latitude = new ID("{1DF37811-7355-4EE2-B1C7-ECBD6BE8DF44}");
+                public static readonly ID Longitude = new ID("{38732912-D8C3-46C3-9E23-6933552429FA}");
+
+                // Group Contact Information
+                public static readonly ID GroupEmail = new ID("{D5E9BD46-D906-440A-86BE-C5DBBD864990}");
+                public static readonly ID GroupLeaderFirstName = new ID("{6CCFA3F3-34FC-49BE-A711-8AC189BA9892}");
+                public static readonly ID GroupLeaderLastName = new ID("{F3A8C12F-57C0-495C-A4C4-A00AEEB3B22A}");
+                public static readonly ID GroupLeaderCrmId = new ID("{AC033853-7337-4C7E-82A9-67FFDDD90906}");
+                public static readonly ID PrimaryContactTitle = new ID("{55BA94AF-FE74-4FAF-9E2C-0B82B4EC7539}");
+                public static readonly ID PrimaryContactFirstName = new ID("{9ECC0EE5-53CC-4A1B-85D3-D86FBE04B7CD}");
+                public static readonly ID PrimaryContactLastName = new ID("{7FD26FB5-FFDB-43C8-B974-3E860BD312D7}");
+                public static readonly ID PrimaryContactSuffix = new ID("{762CF5B6-9BB4-46AA-9EB6-B936C1E13B37}");
+                public static readonly ID PrimaryContactCrmId = new ID("{769F9E76-A790-4A10-87C5-FE0AE1B17E30}");
+                public static readonly ID PrimaryContactProfessionalTitle = new ID("{ACD39E49-F4E7-4143-AD8C-315A011F1EA5}");
+                public static readonly ID PrimaryPhone = new ID("{BFB6DE00-000F-4EDC-9F83-8BBAB35C3F13}");
+                public static readonly ID PrimaryEmailAddress = new ID("{C787FA66-ED13-48C3-AFBD-C68D75FF1078}");
+                public static readonly ID PrimaryEmailContactOptIn = new ID("{3FA30223-0E0B-4B8B-98A1-2B7243B8E4E7}");
+                public static readonly ID PrimaryBestMethodToContact = new ID("{BAE4E172-21BA-4E5A-BC1C-4046A3D93469}");
+                public static readonly ID SecondaryContactTitle = new ID("{22E6F0EC-E032-4641-AFA5-CDE5950E4A9C}");
+                public static readonly ID SecondaryContactFirstName = new ID("{4D5E24C0-C915-427C-AEB9-9E8B610F1A85}");
+                public static readonly ID SecondaryContactLastName = new ID("{28EA6909-2353-4E1A-BDED-7D93D076A969}");
+                public static readonly ID SecondaryContactSuffix = new ID("{50BFC8B3-DBD7-4ACA-AEBB-7AFB1F1731EE}");
+                public static readonly ID SecondaryContactCrmId = new ID("{A1A120E0-5F62-4378-8372-9A723FFED8E3}");
+                public static readonly ID SecondaryContactProfessionalTitle = new ID("{06DE7684-0DD1-483C-B1DD-D2CCF7EFA01C}");
+                public static readonly ID SecondaryPhone = new ID("{D486462E-F45C-407B-BDBC-6D6CC87E810B}");
+                public static readonly ID SecondaryEmailAddress = new ID("{8029BF90-4736-41CE-B1D4-13B3D555D36D}");
+                public static readonly ID SecondaryEmailContactOptIn = new ID("{EF09BDA5-74DF-40F1-B81D-F688E641E5E9}");
+                public static readonly ID SecondaryBestMethodToContact = new ID("{5980134D-4EE0-40D9-B909-58DE3759BDE5}");
+
+                // Group Details
+                public static readonly ID GroupStatus = new ID("{410FB30A-9F50-4C86-A4CD-07F3F46F28F1}");
+                public static readonly ID GroupName = new ID("{22C3B3F2-6F28-4828-B1B6-8B14463589BA}");
+                public static readonly ID SsgCrmId = new ID("{815D54EB-057E-41B8-A7B8-F522F209239B}");
+                public static readonly ID AhaRegion = new ID("{8C86D77A-7410-41A8-A09D-EE85D4F46574}");
+                public static readonly ID Address1 = new ID("{151FC935-5386-4E94-B751-4CC95F3A4004}");
+                public static readonly ID Address2 = new ID("{C8D93B81-2C1A-447D-9E47-325F5408C14A}");
+                public static readonly ID City = new ID("{1E92DBF0-ED6F-41B8-921A-0AFB1F09136D}");
+                public static readonly ID State = new ID("{B238E0EB-DBFD-4B03-97EE-0EFFCDE881B1}");
+                public static readonly ID Zip = new ID("{78A4FCC7-4256-4B5E-86D0-23338AAD178E}");
+                public static readonly ID Website = new ID("{DE10B788-7BF5-4B56-AFF1-E82C25BDD6DD}");
+                public static readonly ID MeetingLocation = new ID("{5EF2DB82-2BBB-44F3-A7C6-4D88AFF40BEC}");
+                public static readonly ID MeetingAddress1 = new ID("{9FF14B65-CBC6-4DEB-866C-593B8548F36A}");
+                public static readonly ID MeetingAddress2 = new ID("{83D55CBA-2949-468F-AE49-4DE825549EB0}");
+                public static readonly ID MeetingCity = new ID("{09BDC6C9-866F-4671-93C7-B0167A807303}");
+                public static readonly ID MeetingState = new ID("{A35D230A-E637-44D5-B849-36CF0F95220F}");
+                public static readonly ID MeetingZip = new ID("{2C2B5CAC-CB99-477A-84D2-26C23165644D}");
+                public static readonly ID MeetingTitle = new ID("{F2DA9260-C030-4E66-9A1D-844E616C14E2}");
+                public static readonly ID MeetingDay = new ID("{5832B5AE-CF7B-4038-B8BE-419ABEB160DD}");
+                public static readonly ID MeetingFrequency = new ID("{58D81715-1BBB-4DE8-BC87-9B40EFBD607A}");
+                public static readonly ID MeetingStartTime = new ID("{EE7A55A6-29EC-46DA-8948-797CA4B0F04A}");
+                public static readonly ID MeetingEndTime = new ID("{CBF13621-321E-4822-AF7E-B09B877B51CA}");
+                public static readonly ID TimeZone = new ID("{DBD94A3A-11B1-4185-916E-8639414418B1}");
+                public static readonly ID VirtualMeetingTitle = new ID("{AAB7C0EC-1CDA-4B72-9F14-300CFF774917}");
+                public static readonly ID VirtualMeetingShortDescription = new ID("{14083F2F-72B8-4302-9EC7-1786768804E1}");
+                public static readonly ID VirtualMeetingFrequency = new ID("{EC048A4D-9AD2-4947-BEDD-E89347CDABDB}");
+                public static readonly ID VirtualMeetingStartTime = new ID("{25C5820F-94FE-498E-AB9D-D85285F13806}");
+                public static readonly ID VirtualMeetingEndTime = new ID("{B92F49F3-54E8-4C68-8B7E-A520707F7BFE}");
+                public static readonly ID VirtualTimeZoneOverride = new ID("{0412E008-E322-48FC-9F5D-6CC9F2533B5A}");
+                public static readonly ID Audience = new ID("{74682C2C-D41B-47E5-8724-EE8274EAE45E}");
+                public static readonly ID GroupType = new ID("{775C4862-90A0-473B-815C-6DF3E592141C}");
+                public static readonly ID GroupSpecialty = new ID("{1C6850F8-20D2-4E88-80BB-EA07485A20DB}");
+                public static readonly ID Agenda = new ID("{ADC839EB-F83A-4AF5-A6A7-16C1688B109A}");
+                public static readonly ID Notes = new ID("{84347F3D-2A41-4130-BB1A-694CB1CA3C7E}");
+            }
+        }
+
         /// <summary>Calendar (parent of the events), e.g. "Shared Content/Calendar/Calendar Events".</summary>
         public static class CalendarItem
         {

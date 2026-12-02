@@ -72,6 +72,14 @@
       <Private>False</Private>
     </Reference>
     <Reference Include="System.Net.Http" />
+    <Reference Include="System.Web.Http">
+      <HintPath>$(SitecoreBin)System.Web.Http.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Net.Http.Formatting">
+      <HintPath>$(SitecoreBin)System.Net.Http.Formatting.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
     <!-- Ical.Net 4.3.1 + NodaTime: these two DLLs must be deployed to the website bin -->
     <Reference Include="Microsoft.CSharp" />
     <Reference Include="netstandard" />
@@ -98,9 +106,9 @@
     <Reference Include="System.Xml.Linq" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="App_Config\Include\Aha.Feature.Event.config" />
-    <Content Include="App_Config\Include\Aha.Feature.Event.Buckets.config" />
     <Content Include="App_Config\Include\Feature\Feature.Event.Hivebrite.config" />
+    <Content Include="App_Config\Include\Feature\Feature.Event.Calendar.Buckets.config" />
+    <Content Include="App_Config\Include\Feature\Feature.Event.Calendar.config" />
     <None Include="packages.config" />
     <None Include="Web.config" />
   </ItemGroup>
@@ -120,6 +128,17 @@
     <Compile Include="Models\HivebriteSettings.cs" />
     <Compile Include="Services\HivebriteSettingsProvider.cs" />
     <Compile Include="Services\HivebriteTokenClient.cs" />
+    <Compile Include="Models\NetworkEventRow.cs" />
+    <Compile Include="Models\HivebriteSyncResult.cs" />
+    <Compile Include="Services\HivebriteClient.cs" />
+    <Compile Include="Services\HivebriteSyncOptions.cs" />
+    <Compile Include="Services\StrokeGroupEventMapper.cs" />
+    <Compile Include="Services\HivebriteStrokeGroupSyncService.cs" />
+    <Compile Include="Services\HivebriteSyncJob.cs" />
+    <Compile Include="Controllers\HivebriteSyncController.cs" />
+    <Compile Include="Controllers\HivebriteWebhookController.cs" />
+    <Compile Include="Models\SitecoreWebhookPayload.cs" />
+    <Compile Include="Services\HivebritePublishQueue.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Views\web.config" />

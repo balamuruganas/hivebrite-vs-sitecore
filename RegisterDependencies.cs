@@ -11,6 +11,12 @@ namespace Aha.Feature.Event
             serviceCollection.AddSingleton<IHivebriteSettingsProvider, HivebriteSettingsProvider>();
             // Singleton: the token is cached on the instance.
             serviceCollection.AddSingleton<IHivebriteTokenClient, HivebriteTokenClient>();
+            serviceCollection.AddSingleton<IHivebriteClient, HivebriteClient>();
+            serviceCollection.AddSingleton<IHivebriteStrokeGroupSyncService, HivebriteStrokeGroupSyncService>();
+
+            // Web API controllers are resolved from the container.
+            serviceCollection.AddTransient<Controllers.HivebriteSyncController>();
+            serviceCollection.AddTransient<Controllers.HivebriteWebhookController>();
         }
     }
 }
